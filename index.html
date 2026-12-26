@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Luyện tập chung - Hành trình mở khóa kho báu căn thức</title>
+  <style>
+    :root {
+      --navy: #0f3e80;
+      --blue: #1f6fc9;
+      --light: #ebf3ff;
+      --red: #c00000;
+      --amber: #fff4de;
+      --orange: #d26900;
+      --green: #e6f7ea;
+      --dark-green: #147832;
+      --dark: #1f2937;
+      --gray: #f3f5f8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: #0b172a;
+      color: var(--dark);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Math HTML/CSS (Offline 100%) */
+    .math { font-family: 'Cambria Math', 'Times New Roman', serif; font-weight: 600; }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.9em;
+      line-height: 1.15;
+    }
+    .frac .num { border-bottom: 2px solid currentColor; padding: 0 5px 2px; }
+    .frac .den { padding: 2px 5px 0; }
+    .sqrt { display: inline-flex; align-items: baseline; margin: 0 2px; }
+    .sqrt-idx { font-size: 0.62em; font-weight: 800; margin-right: -2px; transform: translateY(-0.5em); }
+    .sqrt-sign { font-size: 1.12em; line-height: 1; margin-right: 1px; }
+    .sqrt-body { border-top: 2px solid currentColor; padding: 1px 4px 0 3px; }
+    sup { font-size: 0.72em; line-height: 0; }
+
+    /* Top Bar */
+    .topbar {
+      background: #102a52;
+      color: #fff;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 3px solid #f59e0b;
+      flex-shrink: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+    .scoreboard {
+      display: flex;
+      gap: 8px;
+      flex-wrap: nowrap;
+      align-items: center;
+    }
+    .team-chip {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 10px;
+      padding: 4px 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .team-score {
+      background: #fbbf24;
+      color: #111827;
+      padding: 2px 8px;
+      border-radius: 6px;
+      min-width: 30px;
+      text-align: center;
+      font-size: 15px;
+    }
+    .score-btns { display: flex; gap: 3px; }
+    .score-btns button {
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      padding: 3px 6px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .score-btns button:hover { background: #22c55e; }
+    .score-btns button.minus:hover { background: #ef4444; }
+
+    .timer-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0,0,0,0.3);
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+    .timer-display {
+      font-size: 20px;
+      font-weight: 800;
+      color: #fde047;
+      min-width: 60px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-box button {
+      background: #2563eb;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 9px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      white-space: nowrap;
+    }
+    .timer-box button:hover { background: #3b82f6; }
+    .timer-box button.preset { background: #475569; }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 24px;
+      overflow: hidden;
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1220px;
+      height: 100%;
+      max-height: 680px;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+      overflow: hidden;
+      flex-direction: column;
+    }
+    .slide.active { display: flex; }
+
+    .slide-header {
+      background: var(--navy);
+      color: #fff;
+      padding: 14px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+    .slide-header h2 { font-size: 24px; letter-spacing: 0.3px; }
+    .badge {
+      background: var(--red);
+      color: #fff;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 16px;
+      border: 2px solid #fff;
+    }
+
+    .slide-body {
+      flex: 1;
+      padding: 24px 32px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 23px;
+      line-height: 1.55;
+    }
+
+    /* Cover */
+    .cover-wrap {
+      flex: 1;
+      background: linear-gradient(135deg, #0f3e80 0%, #1d4ed8 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+    .cover-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 44px 56px;
+      text-align: center;
+      max-width: 920px;
+      width: 100%;
+      border: 4px solid #93c5fd;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.3);
+    }
+    .cover-sub { color: var(--blue); font-size: 24px; font-weight: 700; margin-bottom: 12px; }
+    .cover-title { color: var(--red); font-size: 44px; font-weight: 900; margin-bottom: 20px; }
+    .cover-theme {
+      background: var(--light);
+      border: 2px solid var(--blue);
+      border-radius: 14px;
+      padding: 18px 24px;
+      color: var(--navy);
+      font-size: 25px;
+      font-weight: 800;
+      margin-bottom: 22px;
+    }
+    .cover-meta { font-size: 20px; color: #374151; font-weight: 600; }
+
+    /* Boxes */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .box { border-radius: 12px; padding: 16px 20px; border: 2px solid #cbd5e1; }
+    .box-blue { background: var(--light); border-color: var(--blue); }
+    .box-gray { background: var(--gray); border-color: #94a3b8; }
+    .box-green { background: var(--green); border-color: var(--dark-green); }
+    .box-amber { background: var(--amber); border-color: var(--orange); }
+    .box h3 { font-size: 20px; margin-bottom: 8px; }
+
+    .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .opt-item {
+      background: var(--gray);
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 18px 22px;
+      font-weight: 700;
+      font-size: 24px;
+    }
+
+    .reveal-area { display: none; }
+    .reveal-area.shown { display: grid; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .btn-reveal {
+      align-self: flex-start;
+      background: #059669;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 20px;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(5,150,105,0.3);
+    }
+    .btn-reveal:hover { background: #047857; }
+
+    /* Bottom Navigation */
+    .navbar {
+      background: #0f172a;
+      color: #cbd5e1;
+      padding: 8px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+    .nav-btns { display: flex; gap: 10px; align-items: center; }
+    .nav-btns button {
+      background: #1e293b;
+      color: #fff;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 6px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .nav-btns button:hover { background: #2563eb; border-color: #3b82f6; }
+    .slide-dots { font-weight: 700; color: #f8fafc; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP SCOREBOARD & TIMER -->
+  <div class="topbar">
+    <div class="scoreboard">
+      <div class="team-chip">Tổ 1 <span class="team-score" id="sc1">0</span>
+        <span class="score-btns">
+          <button onclick="addScore(1,5)">+5</button>
+          <button onclick="addScore(1,10)">+10</button>
+          <button class="minus" onclick="addScore(1,-5)">-5</button>
+        </span>
+      </div>
+      <div class="team-chip">Tổ 2 <span class="team-score" id="sc2">0</span>
+        <span class="score-btns">
+          <button onclick="addScore(2,5)">+5</button>
+          <button onclick="addScore(2,10)">+10</button>
+          <button class="minus" onclick="addScore(2,-5)">-5</button>
+        </span>
+      </div>
+      <div class="team-chip">Tổ 3 <span class="team-score" id="sc3">0</span>
+        <span class="score-btns">
+          <button onclick="addScore(3,5)">+5</button>
+          <button onclick="addScore(3,10)">+10</button>
+          <button class="minus" onclick="addScore(3,-5)">-5</button>
+        </span>
+      </div>
+      <div class="team-chip">Tổ 4 <span class="team-score" id="sc4">0</span>
+        <span class="score-btns">
+          <button onclick="addScore(4,5)">+5</button>
+          <button onclick="addScore(4,10)">+10</button>
+          <button class="minus" onclick="addScore(4,-5)">-5</button>
+        </span>
+      </div>
+    </div>
+
+    <div class="timer-box">
+      <span class="timer-display" id="timerDisp">00:20</span>
+      <button class="preset" onclick="setTimer(20)">20s</button>
+      <button class="preset" onclick="adjustTimer(-60)">-1p</button>
+      <button class="preset" onclick="adjustTimer(60)">+1p</button>
+      <button onclick="toggleTimer()" id="timerBtn">Chạy</button>
+      <button onclick="resetTimer()">Đặt lại</button>
+      <button class="preset" onclick="toggleSound()" id="soundBtn" title="Bật/Tắt âm thanh">🔊</button>
+    </div>
+  </div>
+
+  <!-- SLIDES STAGE -->
+  <div class="stage">
+
+    <!-- SLIDE 1: COVER -->
+    <section class="slide active">
+      <div class="cover-wrap">
+        <div class="cover-card">
+          <div class="cover-sub">CHƯƠNG III. CĂN BẬC HAI VÀ CĂN BẬC BA</div>
+          <div class="cover-title">LUYỆN TẬP CHUNG</div>
+          <div class="cover-theme">
+            HÀNH TRÌNH MỞ KHÓA KHO BÁU CĂN THỨC<br/>
+            <span style="font-size:19px; font-weight:600;">(Chuỗi trò chơi liên hoàn 4 chặng – 45 phút)</span>
+          </div>
+          <div class="cover-meta">Lớp: 9A10 &nbsp;|&nbsp; Tiết dự giờ</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: BẢN ĐỒ 4 CHẶNG -->
+    <section class="slide">
+      <div class="slide-header"><h2>BẢN ĐỒ HÀNH TRÌNH &amp; LUẬT THI ĐUA (4 TỔ)</h2><span class="badge">45 PHÚT</span></div>
+      <div class="slide-body">
+        <div class="grid-2" style="flex:1;">
+          <div class="box box-blue">
+            <h3 style="color:var(--navy);">CHẶNG 1 (6 phút): NHANH MẮT CHỌN ĐÚNG</h3>
+            <p>• 5 câu trắc nghiệm: ghi đáp án ra giấy, xong <b>đổi chéo giữa các tổ</b> để chấm.</p>
+            <p>• Mỗi câu đúng: cộng điểm cho tổ.</p>
+          </div>
+          <div class="box box-blue">
+            <h3 style="color:var(--navy);">CHẶNG 2 (11 phút): CÙNG NHAU VƯỢT KHÓ</h3>
+            <p>• 1–2 bạn học tốt hướng dẫn các bạn trong tổ cùng làm 4 câu.</p>
+            <p>• GV gọi <b>ngẫu nhiên 1 bạn/tổ lên bảng</b> (4 tổ làm 4 câu).</p>
+          </div>
+          <div class="box box-amber">
+            <h3 style="color:var(--orange);">CHẶNG 3 (12 phút): HAI CON ĐƯỜNG VỀ ĐÍCH</h3>
+            <p>• Cặp đôi giải <b>Bài 3.29b</b> theo 2 cách (Dãy A &amp; Dãy B).</p>
+            <p>• Lên bảng đúng &amp; nhanh nhất: <b>+20 điểm</b>.</p>
+          </div>
+          <div class="box box-green">
+            <h3 style="color:var(--dark-green);">CHẶNG 4 (11 phút): MẬT MÃ KHO BÁU</h3>
+            <p>• Giải <b>Bài 3.30</b> (Phiếu điền khuyết) tìm 3 mật mã.</p>
+            <p>• Hô <b>"MỞ KHÓA!"</b> đúng &amp; nhanh nhất: <b>+25 điểm</b>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: CHẶNG 1 - CÂU 1 -->
+    <section class="slide">
+      <div class="slide-header"><h2>CHẶNG 1 – CÂU 1 (15 giây)</h2><span class="badge">+10 ĐIỂM</span></div>
+      <div class="slide-body">
+        <div class="box box-blue"><b>Câu 1:</b> Giá trị của <span class="math"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">(-5)<sup>2</sup></span></span></span> bằng:</div>
+        <div class="options-grid">
+          <div class="opt-item">A. <span class="math">-5</span></div>
+          <div class="opt-item">B. <span class="math">5</span></div>
+          <div class="opt-item">C. <span class="math">±5</span></div>
+          <div class="opt-item">D. <span class="math">25</span></div>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn-reveal" style="background:#2563eb;" onclick="startCountdown(15)">⏱ Bắt đầu (15s)</button>
+          <button class="btn-reveal" onclick="toggleReveal(this)">Hiện Đáp án &amp; Chốt lỗi sai</button>
+        </div>
+        <div class="grid-2 reveal-area">
+          <div class="box box-green"><h3 style="color:var(--dark-green);">ĐÁP ÁN: B (<span class="math">5</span>)</h3></div>
+          <div class="box box-amber"><h3 style="color:var(--red);">CHỐT LỖI SAI:</h3> Hằng đẳng thức <span class="math"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">A<sup>2</sup></span></span> = |A| ≥ 0</span> (không ra số âm!).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: CHẶNG 1 - CÂU 2 -->
+    <section class="slide">
+      <div class="slide-header"><h2>CHẶNG 1 – CÂU 2 (20 giây)</h2><span class="badge">+10 ĐIỂM</span></div>
+      <div class="slide-body">
+        <div class="box box-blue"><b>Câu 2:</b> Đưa thừa số ra ngoài dấu căn của <span class="math"><span class="sqrt"><span class="sqrt-idx">3</span><span class="sqrt-sign">√</span><span class="sqrt-body">8a<sup>3</sup>b</span></span></span> ta được:</div>
+        <div class="options-grid">
+          <div class="opt-item">A. <span class="math">2a<span class="sqrt"><span class="sqrt-idx">3</span><span class="sqrt-sign">√</span><span class="sqrt-body">b</span></span></span></div>
+          <div class="opt-item">B. <span class="math">4a<span class="sqrt"><span class="sqrt-idx">3</span><span class="sqrt-sign">√</span><span class="sqrt-body">b</span></span></span></div>
+          <div class="opt-item">C. <span class="math">2|a|<span class="sqrt"><span class="sqrt-idx">3</span><span class="sqrt-sign">√</span><span class="sqrt-body">b</span></span></span></div>
+          <div class="opt-item">D. <span class="math">8a<span class="sqrt"><span class="sqrt-idx">3</span><span class="sqrt-sign">√</span><span class="sqrt-body">b</span></span></span></div>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn-reveal" style="background:#2563eb;" onclick="startCountdown(20)">⏱ Bắt đầu (20s)</button>
+          <button class="btn-reveal" onclick="toggleReveal(this)">Hiện Đáp án &amp; Chốt lỗi sai</button>
+        </div>
+        <div class="grid-2 reveal-area">
+          <div class="box box-green"><h3 style="color:var(--dark-green);">ĐÁP ÁN: A (<span class="math">2a<span class="sqrt"><span class="sqrt-idx">3</span><span class="sqrt-sign">√</span><span class="sqrt-body">b</span></span></span>)</h3></div>
+          <div class="box box-amber"><h3 style="color:var(--red);">CHỐT LỖI SAI:</h3> Căn bậc ba <b>KHÔNG</b> dùng <span class="math">|a|</span>, và <span class="math"><span class="sqrt"><span class="sqrt-idx">3</span><span class="sqrt-sign">√</span><span class="sqrt-body">8</span></span> = 2</span> (không chia đôi thành <span class="math">4</span>).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: CHẶNG 1 - CÂU 3 -->
+    <section class="slide">
+      <div class="slide-header"><h2>CHẶNG 1 – CÂU 3 (20 giây)</h2><span class="badge">+10 ĐIỂM</span></div>
+      <div class="slide-body">
+        <div class="box box-blue"><b>Câu 3:</b> Biểu thức <span class="math"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">12</span></span> − <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">4</span></span></span> viết dưới dạng tích bằng:</div>
+        <div class="options-grid">
+          <div class="opt-item">A. <span class="math">2(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 1)</span></div>
+          <div class="opt-item">B. <span class="math">4(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 1)</span></div>
+          <div class="opt-item">C. <span class="math">2(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">6</span></span> − 2)</span></div>
+          <div class="opt-item">D. <span class="math"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">8</span></span></span></div>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn-reveal" style="background:#2563eb;" onclick="startCountdown(20)">⏱ Bắt đầu (20s)</button>
+          <button class="btn-reveal" onclick="toggleReveal(this)">Hiện Đáp án &amp; Chốt</button>
+        </div>
+        <div class="grid-2 reveal-area">
+          <div class="box box-green"><h3 style="color:var(--dark-green);">ĐÁP ÁN: A (<span class="math">2(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 1)</span>)</h3></div>
+          <div class="box box-amber"><h3 style="color:var(--orange);">CHỐT:</h3> Vì <span class="math"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">12</span></span> = 2<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span></span> và <span class="math"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">4</span></span> = 2</span> nên đặt nhân tử chung <span class="math">2 ⇒ 2(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 1)</span>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: CHẶNG 1 - CÂU 4 -->
+    <section class="slide">
+      <div class="slide-header"><h2>CHẶNG 1 – CÂU 4 (15 giây)</h2><span class="badge">+10 ĐIỂM</span></div>
+      <div class="slide-body">
+        <div class="box box-blue"><b>Câu 4:</b> Để trục căn thức ở mẫu <span class="math"><span class="frac"><span class="num">A</span><span class="den"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 1</span></span></span>, ta nhân cả tử và mẫu với biểu thức nào?</div>
+        <div class="options-grid">
+          <div class="opt-item">A. <span class="math"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 1</span></div>
+          <div class="opt-item">B. <span class="math"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> + 1</span></div>
+          <div class="opt-item">C. <span class="math">1 − <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span></span></div>
+          <div class="opt-item">D. <span class="math"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span></span></div>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn-reveal" style="background:#2563eb;" onclick="startCountdown(15)">⏱ Bắt đầu (15s)</button>
+          <button class="btn-reveal" onclick="toggleReveal(this)">Hiện Đáp án &amp; Chốt</button>
+        </div>
+        <div class="grid-2 reveal-area">
+          <div class="box box-green"><h3 style="color:var(--dark-green);">ĐÁP ÁN: B (<span class="math"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> + 1</span>)</h3></div>
+          <div class="box box-amber"><h3 style="color:var(--orange);">CHỐT:</h3> Biểu thức liên hợp của <span class="math"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 1</span> là <span class="math"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> + 1</span>, vì <span class="math">(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 1)(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> + 1) = 3 − 1 = 2</span>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: CHẶNG 1 - CÂU 5 -->
+    <section class="slide">
+      <div class="slide-header"><h2>CHẶNG 1 – CÂU 5 (15 giây)</h2><span class="badge">+10 ĐIỂM</span></div>
+      <div class="slide-body">
+        <div class="box box-blue"><b>Câu 5:</b> Để rút gọn nhanh phân thức <span class="math"><span class="frac"><span class="num">2(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 1)</span><span class="den"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 1</span></span></span>, cách nào nhanh hơn?</div>
+        <div class="box box-gray">
+          <p style="margin-bottom:10px;"><b>A.</b> Nhân cả tử và mẫu với <span class="math"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> + 1</span></p>
+          <p><b>B.</b> Chia cả tử và mẫu cho <span class="math"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 1</span> để rút gọn trực tiếp</p>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn-reveal" style="background:#2563eb;" onclick="startCountdown(15)">⏱ Bắt đầu (15s)</button>
+          <button class="btn-reveal" onclick="toggleReveal(this)">Hiện Đáp án &amp; Dẫn sang Chặng 3</button>
+        </div>
+        <div class="grid-2 reveal-area">
+          <div class="box box-green"><h3 style="color:var(--dark-green);">ĐÁP ÁN: B (Rút gọn trực tiếp)</h3></div>
+          <div class="box box-amber"><h3 style="color:var(--red);">CHỐT DẪN SANG CHẶNG 3:</h3> Khi tử và mẫu có nhân tử chung giống nhau, ưu tiên rút gọn trực tiếp trước khi nhân liên hợp!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: CHẶNG 2 - ĐỀ BÀI -->
+    <section class="slide">
+      <div class="slide-header"><h2>CHẶNG 2: CÙNG NHAU VƯỢT KHÓ (11 phút)</h2><span class="badge">+15 ĐIỂM / CÂU</span></div>
+      <div class="slide-body">
+        <div class="box box-amber" style="display:flex; justify-content:space-between; align-items:center; gap:14px;">
+          <div><b>CÁCH CHƠI:</b> Trong mỗi tổ, <b>1–2 bạn học tốt đi hướng dẫn</b> các bạn trong tổ cùng làm cả 4 câu. Hết giờ, GV gọi <b>ngẫu nhiên 1 bạn ở mỗi tổ lên bảng</b> (Tổ 1 → a; Tổ 2 → b; Tổ 3 → c; Tổ 4 → d)!</div>
+          <button class="btn-reveal" style="background:#2563eb; white-space:nowrap;" onclick="startCountdown(240)">⏱ Bắt đầu (4 phút)</button>
+        </div>
+        <div class="grid-2" style="flex:1;">
+          <div class="box box-blue">
+            <h3 style="color:var(--navy);">CÂU a &amp; CÂU b (Tổ 1, Tổ 2 lên bảng):</h3>
+            <p style="margin:14px 0;"><b>a)</b> <span class="math">A = <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">9a</span></span> + <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">4a</span></span> − <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">a</span></span></span> &nbsp;(với <span class="math">a ≥ 0</span>)</p>
+            <p><b>b)</b> <span class="math">B = <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">(a − 2)<sup>2</sup></span></span> + a</span> &nbsp;(với <span class="math">a &lt; 2</span>)</p>
+          </div>
+          <div class="box box-blue">
+            <h3 style="color:var(--navy);">CÂU c &amp; CÂU d (Tổ 3, Tổ 4 lên bảng):</h3>
+            <p style="margin:14px 0;"><b>c)</b> <span class="math">C = <span class="sqrt"><span class="sqrt-idx">3</span><span class="sqrt-sign">√</span><span class="sqrt-body">(−x − 1)<sup>3</sup></span></span> + x</span> &nbsp;(Bài 3.31a)</p>
+            <p><b>d)</b> <span class="math">D = <span class="frac"><span class="num">x − 4</span><span class="den"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">x</span></span> − 2</span></span> − <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">x</span></span></span> &nbsp;(với <span class="math">x ≥ 0, x ≠ 4</span>)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: CHẶNG 2 - ĐÁP ÁN A, B -->
+    <section class="slide">
+      <div class="slide-header"><h2>CHẶNG 2: ĐÁP ÁN &amp; CHỐT LỖI SAI (Ý a, b)</h2><span class="badge">TỔ 1 &amp; 2</span></div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="box box-green">
+            <h3 style="color:var(--dark-green);">Ý a) Với <span class="math">a ≥ 0</span>:</h3>
+            <p class="math">A = <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">9a</span></span> + <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">4a</span></span> − <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">a</span></span></p>
+            <p class="math">&nbsp;&nbsp;&nbsp;= 3<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">a</span></span> + 2<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">a</span></span> − <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">a</span></span> = 4<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">a</span></span></p>
+          </div>
+          <div class="box box-green">
+            <h3 style="color:var(--dark-green);">Ý b) Với <span class="math">a &lt; 2</span>:</h3>
+            <p class="math">B = <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">(a − 2)<sup>2</sup></span></span> + a = |a − 2| + a</p>
+            <p class="math">&nbsp;&nbsp;&nbsp;= (2 − a) + a = 2</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="box box-amber"><b>CHỐT Ý a:</b> Hệ số của <span class="math">−<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">a</span></span></span> là <span class="math">1</span>, tránh quên trừ đi <span class="math">1<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">a</span></span></span>.</div>
+          <div class="box box-amber"><b style="color:var(--red);">CHỐT BẪY Ý b:</b> Vì <span class="math">a &lt; 2 ⇒ a − 2 &lt; 0 ⇒ |a − 2| = 2 − a</span> (rất hay quên đổi dấu!).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: CHẶNG 2 - ĐÁP ÁN C, D -->
+    <section class="slide">
+      <div class="slide-header"><h2>CHẶNG 2: ĐÁP ÁN &amp; CHỐT LỖI SAI (Ý c, d)</h2><span class="badge">TỔ 3 &amp; 4</span></div>
+      <div class="slide-body">
+        <div class="grid-2">
+          <div class="box box-green">
+            <h3 style="color:var(--dark-green);">Ý c) Bài 3.31a SGK:</h3>
+            <p class="math">C = <span class="sqrt"><span class="sqrt-idx">3</span><span class="sqrt-sign">√</span><span class="sqrt-body">(−x − 1)<sup>3</sup></span></span> + x</p>
+            <p class="math">&nbsp;&nbsp;&nbsp;= (−x − 1) + x = −1</p>
+          </div>
+          <div class="box box-green">
+            <h3 style="color:var(--dark-green);">Ý d) Với <span class="math">x ≥ 0, x ≠ 4</span>:</h3>
+            <p class="math">D = <span class="frac"><span class="num">(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">x</span></span> − 2)(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">x</span></span> + 2)</span><span class="den"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">x</span></span> − 2</span></span> − <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">x</span></span></p>
+            <p class="math">&nbsp;&nbsp;&nbsp;= <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">x</span></span> + 2 − <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">x</span></span> = 2</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="box box-amber"><b>CHỐT Ý c:</b> Căn bậc ba giữ nguyên dấu: <span class="math"><span class="sqrt"><span class="sqrt-idx">3</span><span class="sqrt-sign">√</span><span class="sqrt-body">A<sup>3</sup></span></span> = A</span> (không dùng trị tuyệt đối).</div>
+          <div class="box box-amber"><b>CHỐT Ý d:</b> Tách <span class="math">x − 4 = (<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">x</span></span> − 2)(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">x</span></span> + 2)</span> để rút gọn thẳng; luôn nhớ ĐKXĐ <span class="math">x ≠ 4</span>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11: CHẶNG 3 - ĐỀ BÀI 3.29b -->
+    <section class="slide">
+      <div class="slide-header"><h2>CHẶNG 3: HAI CON ĐƯỜNG VỀ ĐÍCH (12 phút)</h2><span class="badge">+20 ĐIỂM</span></div>
+      <div class="slide-body" style="justify-content:flex-start;">
+        <div class="box box-blue" style="text-align:center;">
+          <b>Bài 3.29b (SGK – tr.64):</b> Tính giá trị biểu thức:<br/>
+          <div style="font-size:28px; margin-top:8px;" class="math">
+            B = <span class="frac"><span class="num"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">12</span></span> − <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">4</span></span></span><span class="den"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 1</span></span> − <span class="frac"><span class="num"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">21</span></span> + <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">7</span></span></span><span class="den"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> + 1</span></span> + <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">7</span></span>
+          </div>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn-reveal" style="background:#2563eb;" onclick="startCountdown(240)">⏱ Bắt đầu (4 phút)</button>
+          <button class="btn-reveal" onclick="toggleReveal(this, 'Hiện 2 cách làm', 'Ẩn 2 cách làm')">Hiện 2 cách làm</button>
+        </div>
+        <div class="grid-2 reveal-area">
+          <div class="box box-amber">
+            <h3 style="color:var(--orange);">DÃY A – CÁCH 1 (Cặp đôi 4 phút)</h3>
+            <p>Trục căn thức ở mẫu bằng cách nhân biểu thức liên hợp <span class="math">(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> + 1)</span> và <span class="math">(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 1)</span>.</p>
+          </div>
+          <div class="box box-green">
+            <h3 style="color:var(--dark-green);">DÃY B – CÁCH 2 (Cặp đôi 4 phút)</h3>
+            <p>Đặt nhân tử chung ở tử rồi <b>rút gọn trực tiếp</b> từng phân thức.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12: CHẶNG 3 - SO SÁNH 2 CÁCH -->
+    <section class="slide">
+      <div class="slide-header"><h2>CHẶNG 3: SO SÁNH 2 CON ĐƯỜNG GIẢI BÀI 3.29b</h2><span class="badge">ĐỐI CHIẾU</span></div>
+      <div class="slide-body">
+        <div class="grid-2" style="flex:1; font-size:19px;">
+          <div class="box box-amber">
+            <h3 style="color:var(--orange);">CÁCH 1: Nhân liên hợp ở mẫu</h3>
+            <p class="math">B = <span class="frac"><span class="num">(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">12</span></span> − 2)(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> + 1)</span><span class="den">(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 1)(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> + 1)</span></span> − <span class="frac"><span class="num">(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">21</span></span> + <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">7</span></span>)(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 1)</span><span class="den">(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> + 1)(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 1)</span></span> + <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">7</span></span></p>
+            <p class="math" style="margin-top:8px;">= <span class="frac"><span class="num">6 + 2<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 2<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 2</span><span class="den">2</span></span> − <span class="frac"><span class="num">3<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">7</span></span> − <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">21</span></span> + <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">21</span></span> − <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">7</span></span></span><span class="den">2</span></span> + <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">7</span></span></p>
+            <p class="math" style="margin-top:8px;">= <span class="frac"><span class="num">4</span><span class="den">2</span></span> − <span class="frac"><span class="num">2<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">7</span></span></span><span class="den">2</span></span> + <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">7</span></span> = 2 − <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">7</span></span> + <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">7</span></span> = 2</p>
+          </div>
+          <div class="box box-green">
+            <h3 style="color:var(--dark-green);">CÁCH 2: Đặt nhân tử chung – Rút gọn trực tiếp</h3>
+            <p>Ta có: <span class="math"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">12</span></span> − <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">4</span></span> = 2<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 2 = 2(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 1)</span></p>
+            <p style="margin-left:66px;" class="math"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">21</span></span> + <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">7</span></span> = <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">7</span></span>(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> + 1)</p>
+            <p class="math" style="margin-top:10px;">⇒ B = <span class="frac"><span class="num">2(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 1)</span><span class="den"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> − 1</span></span> − <span class="frac"><span class="num"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">7</span></span>(<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> + 1)</span><span class="den"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">3</span></span> + 1</span></span> + <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">7</span></span></p>
+            <p class="math" style="margin-top:10px;">= 2 − <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">7</span></span> + <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">7</span></span> = 2</p>
+          </div>
+        </div>
+        <div class="box box-blue" style="font-size:19px;">
+          <b style="color:var(--red);">CHỐT NGUYÊN TẮC TỐI ƯU:</b> Khi gặp phân thức chứa căn ở mẫu, <b>LUÔN kiểm tra tử có tách được nhân tử chung giống mẫu không</b> để rút gọn trực tiếp (ưu tiên số 1), nếu không mới dùng nhân liên hợp!
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 13: CHẶNG 4 - ĐỀ BÀI 3.30 -->
+    <section class="slide">
+      <div class="slide-header"><h2>CHẶNG 4: MẬT MÃ KHO BÁU (11 phút)</h2><span class="badge">+25 ĐIỂM</span></div>
+      <div class="slide-body">
+        <div class="box box-blue">
+          <b>Bài 3.30 (SGK – tr.64):</b> Lực <span class="math">F</span> (N) của gió thổi vuông góc với cánh buồm tỉ lệ thuận với bình phương tốc độ gió <span class="math">v</span> (m/s), hệ số tỉ lệ là <span class="math">30</span>: &nbsp;<b class="math">F = 30v<sup>2</sup></b>.<br/>
+          <b>a)</b> Khi <span class="math">v = 10</span> m/s thì lực <span class="math">F</span> bằng bao nhiêu Newton?<br/>
+          <b>b)</b> Cánh buồm chịu áp lực tối đa <span class="math">12 000</span> N thì tốc độ gió tối đa là bao nhiêu?
+        </div>
+        <div class="box box-amber">
+          <h3 style="color:var(--navy);">NHIỆM VỤ 4 TỔ (4 phút trên Phiếu điền khuyết):</h3>
+          <p>• <b>MẬT MÃ 1:</b> <span class="math">F = 30 · (.....)<sup>2</sup> = ............</span> (N)</p>
+          <p>• <b>MẬT MÃ 2:</b> <span class="math">30v<sup>2</sup> ≤ 12 000 ⇒ v<sup>2</sup> ≤ ............</span></p>
+          <p>• <b>MẬT MÃ 3:</b> <span class="math">v ≤ <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">........</span></span> = ............</span> (m/s)</p>
+          <p style="margin-top:6px; color:var(--red);"><b>Tổ tìm xong nhanh nhất hô to "MỞ KHÓA!" để giành +25 điểm!</b></p>
+        </div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <button class="btn-reveal" style="background:#2563eb;" onclick="startCountdown(240)">⏱ Bắt đầu (4 phút)</button>
+          <button class="btn-reveal" onclick="toggleReveal(this)">Giải mã Kho báu &amp; Chốt lỗi sai</button>
+        </div>
+        <div class="grid-2 reveal-area">
+          <div class="box box-green">
+            <h3 style="color:var(--dark-green);">MẬT MÃ: 3000 – 400 – 20</h3>
+            <p>a) <span class="math">F = 30 · 10<sup>2</sup> = 3000</span> (N).<br/>b) <span class="math">v<sup>2</sup> ≤ 400 ⇒ v ≤ <span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">400</span></span> = 20</span> (m/s).</p>
+          </div>
+          <div class="box box-amber">
+            <h3 style="color:var(--red);">CHỐT 2 LỖI SAI:</h3>
+            <p>1. Từ <span class="math">v<sup>2</sup> = 400</span> phải lấy <span class="math"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">400</span></span> = 20</span> (tránh chia đôi ra <span class="math">200</span>).<br/>2. Tốc độ gió <span class="math">v &gt; 0</span> nên loại giá trị âm.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 14: TỔNG KẾT & DẶN DÒ -->
+    <section class="slide">
+      <div class="slide-header"><h2>TỔNG KẾT: 4 TỪ KHÓA VÀNG &amp; DẶN DÒ</h2><span class="badge">HOÀN THÀNH</span></div>
+      <div class="slide-body">
+        <div class="box box-blue">
+          <h3 style="color:var(--navy);">4 TỪ KHÓA VÀNG TRÁNH SAI:</h3>
+          <p>1. <b>Căn bậc hai:</b> <span class="math"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">A<sup>2</sup></span></span> = |A| ≥ 0</span> (nhớ xét dấu trước khi bỏ trị tuyệt đối!).</p>
+          <p>2. <b>Căn bậc ba:</b> <span class="math"><span class="sqrt"><span class="sqrt-idx">3</span><span class="sqrt-sign">√</span><span class="sqrt-body">A<sup>3</sup></span></span> = A</span> (giữ nguyên dấu, <b>KHÔNG</b> dùng giá trị tuyệt đối).</p>
+          <p>3. <b>Rút gọn phân thức:</b> Ưu tiên đặt nhân tử chung rút gọn trực tiếp trước khi nhân liên hợp.</p>
+          <p>4. <b>Bài toán thực tế:</b> Tìm cạnh/vận tốc từ <span class="math">x<sup>2</sup> = a</span> phải lấy <span class="math"><span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">a</span></span></span> và chọn số dương.</p>
+        </div>
+        <div class="box box-gray">
+          <h3 style="color:var(--red);">HƯỚNG DẪN VỀ NHÀ:</h3>
+          <p>• Làm lại các bài tập còn lại: <b>Bài 3.28a, b; Bài 3.31b</b> (SGK – tr.64).</p>
+          <p>• Chuẩn bị bài mới: <i>"Bài tập cuối chương III"</i>.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <div class="navbar">
+    <div>Phím tắt: <b>← / →</b> chuyển slide &nbsp;|&nbsp; <b>F11</b> toàn màn hình</div>
+    <div class="nav-btns">
+      <button onclick="prevSlide()">← Trước</button>
+      <span class="slide-dots" id="slideCounter">1 / 14</span>
+      <button onclick="nextSlide()">Sau →</button>
+      <button onclick="toggleFullScreen()">Toàn màn hình</button>
+    </div>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    let current = 0;
+
+    function showSlide(idx) {
+      slides[current].classList.remove('active');
+      current = (idx + slides.length) % slides.length;
+      slides[current].classList.add('active');
+      document.getElementById('slideCounter').textContent = (current + 1) + ' / ' + slides.length;
+    }
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') nextSlide();
+      if (e.key === 'ArrowLeft' || e.key === 'PageUp') prevSlide();
+    });
+
+    function toggleReveal(btn, showLabel = 'Hiện Đáp án & Chốt lỗi sai', hideLabel = 'Ẩn Đáp án') {
+      const area = btn.closest('.slide-body').querySelector('.reveal-area');
+      area.classList.toggle('shown');
+      btn.textContent = area.classList.contains('shown') ? hideLabel : showLabel;
+    }
+
+    function addScore(team, delta) {
+      const el = document.getElementById('sc' + team);
+      const val = Math.max(0, parseInt(el.textContent, 10) + delta);
+      el.textContent = val;
+    }
+
+    let timerSec = 20, baseSec = 20, timerId = null, soundOn = true, audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function playBeep(freq, duration, vol = 0.15, type = 'sine') {
+      if (!soundOn) return;
+      try {
+        const ctx = getAudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        gain.gain.setValueAtTime(vol, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {}
+    }
+    function playTick(secLeft) {
+      if (secLeft <= 5 && secLeft > 0) playBeep(880, 0.09, 0.18, 'triangle');
+      else playBeep(520, 0.04, 0.08, 'sine');
+    }
+    function playTimeUp() {
+      playBeep(784, 0.18, 0.25, 'triangle');
+      setTimeout(() => playBeep(988, 0.18, 0.25, 'triangle'), 160);
+      setTimeout(() => playBeep(1175, 0.45, 0.3, 'triangle'), 320);
+    }
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('soundBtn').textContent = soundOn ? '🔊' : '🔇';
+    }
+    function renderTimer() {
+      const m = String(Math.floor(timerSec / 60)).padStart(2, '0');
+      const s = String(timerSec % 60).padStart(2, '0');
+      const disp = document.getElementById('timerDisp');
+      disp.textContent = m + ':' + s;
+      disp.style.color = timerSec <= 5 && timerSec > 0 ? '#f87171' : '#fde047';
+    }
+    function setTimer(sec) {
+      clearInterval(timerId); timerId = null;
+      document.getElementById('timerBtn').textContent = 'Chạy';
+      baseSec = sec; timerSec = sec; renderTimer();
+    }
+    function startCountdown(sec) {
+      setTimer(sec);
+      toggleTimer();
+    }
+    function adjustTimer(delta) {
+      timerSec = Math.max(0, timerSec + delta);
+      baseSec = timerSec;
+      renderTimer();
+    }
+    function toggleTimer() {
+      const btn = document.getElementById('timerBtn');
+      if (timerId) {
+        clearInterval(timerId); timerId = null; btn.textContent = 'Chạy';
+      } else {
+        if (timerSec <= 0) timerSec = baseSec;
+        btn.textContent = 'Dừng';
+        playTick(timerSec);
+        timerId = setInterval(() => {
+          if (timerSec > 1) {
+            timerSec--;
+            renderTimer();
+            playTick(timerSec);
+          } else {
+            timerSec = 0;
+            renderTimer();
+            clearInterval(timerId); timerId = null; btn.textContent = 'Hết giờ!';
+            playTimeUp();
+          }
+        }, 1000);
+      }
+    }
+    function resetTimer() { setTimer(baseSec); }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+  </script>
+</body>
+</html>
